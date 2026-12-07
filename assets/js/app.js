@@ -1021,7 +1021,7 @@ const Store = {
       } else {
         couponBox.innerHTML = `
           <div class="flex gap-1.5">
-            <input type="text" id="cart-coupon-input" placeholder="Cupão (ex: DARKINSTA ou DARK10)" class="flex-1 bg-[#151622] text-white text-xs px-2.5 py-2 rounded-lg border border-[#2b2d42] outline-none focus:border-[#f6ff00] uppercase font-mono">
+            <input type="text" id="cart-coupon-input" placeholder="Cupão (ex: DARK10 ou GR10GR)" class="flex-1 bg-[#151622] text-white text-xs px-2.5 py-2 rounded-lg border border-[#2b2d42] outline-none focus:border-[#f6ff00] uppercase font-mono">
             <button onclick="Store.applyCouponCode(document.getElementById('cart-coupon-input').value)" class="px-3 py-2 bg-[#25283b] hover:bg-[#f6ff00] text-gray-200 hover:text-black font-sub font-bold text-xs uppercase rounded-lg transition-colors cursor-pointer">Aplicar</button>
           </div>
         `;
@@ -1083,32 +1083,25 @@ const Store = {
   },
 
   getAppliedCoupon() {
-    if (window.DarkClub) return window.DarkClub.getActiveCoupon();
-    const saved = localStorage.getItem('dark_active_coupon');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) {}
+    let coupon = null;
+    if (window.DarkClub) {
+      coupon = window.DarkClub.getActiveCoupon();
+    } else {
+      const saved = localStorage.getItem('dark_active_coupon');
+      if (saved) {
+        try { coupon = JSON.parse(saved); } catch (e) {}
+      }
     }
-    return null;
+    if (coupon && coupon.code === 'DARKINSTA') {
+      localStorage.removeItem('dark_active_coupon');
+      return null;
+    }
+    return coupon;
   },
 
   applyCoupon(code) {
     code = String(code || '').trim().toUpperCase();
     if (!code) return { success: false, message: 'Por favor introduz um código de cupão.' };
-
-    if (code === 'DARKINSTA') {
-      const couponData = { code: 'DARKINSTA', discountPct: 25, appliedAt: Date.now() };
-      if (window.DarkClub) {
-        window.DarkClub.setActiveCoupon('DARKINSTA', 25);
-      } else {
-        localStorage.setItem('dark_active_coupon', JSON.stringify(couponData));
-      }
-      window.dispatchEvent(new CustomEvent('dark_coupon_applied', { detail: couponData }));
-      this.updateCartUI();
-      return {
-        success: true,
-        message: 'Cupão DARKINSTA ativado! 25% de desconto promocional aplicado com sucesso.'
-      };
-    }
 
     if (code === 'DARK10') {
       const couponData = { code: 'DARK10', discountPct: 10, appliedAt: Date.now() };
@@ -1146,7 +1139,7 @@ const Store = {
 
     return {
       success: false,
-      message: 'Cupão inválido ou expirado. Tenta DARKINSTA (-25%) ou DARK10 (-10%).'
+      message: 'Cupão inválido ou expirado. Tenta DARK10 ou o cupão oficial do Instagram GR10GR.'
     };
   },
 
